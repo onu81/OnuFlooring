@@ -1,84 +1,70 @@
 <!doctype html>
 <html lang="ko">
 <head>
-    <meta charset="utf-8"/>
-    <meta name="viewport" content="width=device-width, initial-scale=1"/>
-    <title>마루 계산기 v1.1 (Onu Standard - 글로벌 단위 통합)</title>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-    <style>
-        :root {
-            --primary: #2563eb;
-            --primary-hover: #1d4ed8;
-            --bg: #f1f5f9;
-            --card: #ffffff;
-            --text: #0f172a;
-            --text-muted: #64748b;
-            --input-bg: #f8fafc;
-            --border: #cbd5e1;
-            --nav-bg: rgba(255, 255, 255, 0.95);
-            --error: #ef4444;
-            --success: #10b981;
-            --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
-        }
-        [data-theme="dark"] {
-            --bg: #0f172a;
-            --card: #1e293b;
-            --text: #f8fafc;
-            --text-muted: #94a3b8;
-            --input-bg: #0f172a;
-            --border: #334155;
-            --nav-bg: rgba(30, 41, 59, 0.95);
-        }
-
-        body { font-family: -apple-system, sans-serif; background: var(--bg); margin: 0; color: var(--text); transition: background 0.3s ease, color 0.3s ease; display: flex; justify-content: center; }
-        .container { width: 100%; max-width: 480px; min-height: 100vh; position: relative; padding-bottom: 30px; }
-
-        .tab-header { display: flex; background: var(--nav-bg); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); position: sticky; top: 0; z-index: 100; box-shadow: var(--shadow-sm); border-bottom: 1px solid var(--border); }
-        .tab-btn { flex: 1; padding: 16px 0; border: none; background: transparent; font-size: 14px; font-weight: 600; color: var(--text-muted); cursor: pointer; transition: all 0.2s; position: relative; }
-        .tab-btn::after { content: ''; position: absolute; bottom: -1px; left: 50%; transform: translateX(-50%); width: 0; height: 3px; background: var(--primary); transition: width 0.3s ease; border-radius: 3px 3px 0 0; }
-        .tab-btn.active { color: var(--primary); font-weight: 700; }
-        .tab-btn.active::after { width: 100%; }
-
-        .tab-content { display: none; padding: 20px 15px; animation: fadeIn 0.2s ease-out; }
-        .tab-content.active { display: block; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
-
-        .card { background: var(--card); padding: 20px; border-radius: 12px; margin-bottom: 16px; box-shadow: var(--shadow-sm); border: 1px solid var(--border); }
-        h3 { margin: 0 0 14px 0; font-size: 14px; font-weight: 700; color: var(--text); display: flex; align-items: center; justify-content: space-between; letter-spacing: -0.3px; }
-
-        input, select { background: var(--input-bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 14px; font-size: 14px; width: 100%; box-sizing: border-box; transition: all 0.2s ease; }
-        input::placeholder { color: #64748b; font-weight: 500; }
-        [data-theme="dark"] input::placeholder { color: #94a3b8; }
-        input:focus, select:focus { outline: none; background: var(--card); border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15); }
-
-        .area-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
-        .area-block { position: relative; padding: 16px; border: 1px solid var(--border); border-radius: 10px; background: var(--input-bg); }
-        .remove-btn { position: absolute; top: -10px; right: -10px; background: var(--error); color: white; border: none; width: 28px; height: 28px; border-radius: 50%; font-size: 14px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(239, 68, 68, 0.3); z-index: 10; }
-        .area-inputs { display: flex; gap: 10px; margin-top: 8px; }
-        .area-inputs input { flex: 1; min-width: 0; text-align: center; }
-
-        .preset-list { display: grid; grid-template-columns: 1fr; gap: 8px; }
-        .preset-item { padding: 14px; border: 1px solid var(--border); border-radius: 10px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; transition: all 0.2s; background: var(--card); }
-        .preset-item:hover { background: var(--input-bg); border-color: var(--primary); color: var(--primary); }
-        .preset-item span { font-weight: 600; }
-        .preset-item small { color: var(--text-muted); }
-
-        .btn-main { width: 100%; background: var(--primary); color: white; border: none; padding: 16px; font-size: 15px; font-weight: 700; border-radius: 10px; cursor: pointer; transition: all 0.2s; margin-top: 12px; letter-spacing: -0.3px; }
-        .btn-main:hover { background: var(--primary-hover); }
-        .btn-sub { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 12px; font-size: 13px; font-weight: 600; border-radius: 8px; cursor: pointer; flex: 1; text-align: center; transition: all 0.2s; }
-
-        .doc-preview { background: var(--card); padding: 20px; border-radius: 10px; font-size: 13px; color: var(--text); line-height: 1.6; border: 1px solid var(--border); }
-
-        .summary-stats { display: flex; justify-content: space-around; padding: 16px; background: var(--primary); color: white; border-radius: 10px; margin: 16px 0; }
-        .stat-item { text-align: center; }
-        .stat-item div:first-child { font-size: 11px; opacity: 0.85; margin-bottom: 4px; }
-        .stat-value { font-size: 18px; font-weight: 800; }
-
-        .error-message { color: var(--error); font-size: 12px; margin-top: 8px; display: none; text-align: center; font-weight: 500; }
-    </style>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=yes"/>
+<title>마루 계산기 v2.0 (Onu 실시간 스마트)</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+    :root {
+        --primary: #2563eb;
+        --primary-hover: #1d4ed8;
+        --bg: #f1f5f9;
+        --card: #ffffff;
+        --text: #0f172a;
+        --text-muted: #64748b;
+        --input-bg: #f8fafc;
+        --border: #cbd5e1;
+        --nav-bg: rgba(255,255,255,0.95);
+        --error: #ef4444;
+        --success: #10b981;
+        --cobalt: #0047AB;
+        --cobalt-hover: #003380;
+        --shadow-sm: 0 1px 3px rgba(15,23,42,0.05);
+    }
+    [data-theme="dark"] {
+        --bg: #0f172a;
+        --card: #1e293b;
+        --text: #f8fafc;
+        --text-muted: #94a3b8;
+        --input-bg: #0f172a;
+        --border: #334155;
+        --nav-bg: rgba(30, 41, 59, 0.95);
+    }
+    body { font-family: -apple-system, sans-serif; background: var(--bg); margin: 0; color: var(--text); transition: background 0.3s; display: flex; justify-content: center; }
+    .container { width: 100%; max-width: 480px; min-height: 100vh; padding-bottom: 30px; }
+    .tab-header { display: flex; background: var(--nav-bg); backdrop-filter: blur(8px); position: sticky; top: 0; z-index: 100; border-bottom: 1px solid var(--border); }
+    .tab-btn { flex: 1; padding: 16px 0; border: none; background: transparent; font-size: 14px; font-weight: 600; color: var(--text-muted); cursor: pointer; position: relative; }
+    .tab-btn.active { color: var(--primary); font-weight: 700; }
+    .tab-btn.active::after { content: ''; position: absolute; bottom: -1px; left: 50%; transform: translateX(-50%); width: 80%; height: 3px; background: var(--primary); border-radius: 3px 3px 0 0; }
+    .tab-content { display: none; padding: 20px 15px; animation: fadeIn 0.2s; }
+    .tab-content.active { display: block; }
+    @keyframes fadeIn { from { opacity:0; transform:translateY(3px); } to { opacity:1; transform:translateY(0); } }
+    .card { background: var(--card); padding: 20px; border-radius: 12px; margin-bottom: 16px; border: 1px solid var(--border); }
+    h3 { margin: 0 0 14px 0; font-size: 14px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
+    input, select { background: var(--input-bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; font-size: 13px; width: 100%; box-sizing: border-box; }
+    input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.15); }
+    .area-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    .area-block { position: relative; padding: 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--input-bg); }
+    .remove-btn { position: absolute; top: -8px; right: -8px; background: var(--error); color: white; border: none; width: 24px; height: 24px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+    .input-row { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+    .input-field { flex: 1; min-width: 100px; }
+    .input-field label { display: block; font-size: 11px; color: var(--text-muted); margin-bottom: 4px; font-weight: 500; }
+    .btn-main { width: 100%; background: var(--primary); color: white; border: none; padding: 16px; font-weight: 700; border-radius: 10px; cursor: pointer; margin-top: 12px; font-size: 15px; }
+    .btn-sub { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 12px; border-radius: 8px; cursor: pointer; flex: 1; text-align: center; font-weight: 600; }
+    .doc-preview { background: var(--card); padding: 20px; border-radius: 10px; font-size: 13px; line-height: 1.6; border: 1px solid var(--border); }
+    .summary-stats { display: flex; justify-content: space-around; padding: 16px; background: var(--primary); color: white; border-radius: 10px; margin: 16px 0; }
+    .stat-value { font-size: 20px; font-weight: 800; }
+    .history-item { border: 1px solid var(--border); border-radius: 12px; margin-bottom: 14px; background: var(--card); overflow: hidden; }
+    .history-header { padding: 18px; display: flex; justify-content: space-between; align-items: center; }
+    .preset-list { display: flex; flex-direction: column; gap: 8px; }
+    .preset-item { padding: 14px; border: 1px solid var(--border); border-radius: 10px; cursor: pointer; display: flex; justify-content: space-between; background: var(--card); }
+    .error-msg { color: var(--error); font-size: 12px; margin-top: 8px; display: none; text-align: center; }
+    .toast-guide { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--primary); color: white; padding: 10px 16px; border-radius: 40px; font-size: 12px; z-index: 200; animation: fadeOut 3s forwards; pointer-events: none; }
+    @keyframes fadeOut { 0% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+</style>
 </head>
 <body data-theme="light">
-
 <div class="container">
     <div class="tab-header">
         <button class="tab-btn active" onclick="switchTab('calcTab')">계산기</button>
@@ -89,432 +75,306 @@
     <div id="calcTab" class="tab-content active">
         <div class="card">
             <h3>프로젝트 현장명</h3>
-            <input type="text" id="projectName" placeholder="예: 한강신도시 아파트 30평형" oninput="saveData()">
+            <input type="text" id="projectName" placeholder="예: 한강신도시 30평형" oninput="saveData(); debouncedCalculate()">
         </div>
 
         <div class="card">
-            <h3>자재 규격 (단일 마루 스펙)</h3>
-            <div class="area-inputs" style="margin-bottom: 10px;">
-                <input type="number" step="0.1" id="matW" placeholder="가로(mm)" value="95" oninput="saveData()">
-                <input type="number" step="0.1" id="matH" placeholder="세로(mm)" value="800" oninput="saveData()">
-                <input type="number" step="1" id="matPcs" placeholder="박스당 장수" value="43" oninput="saveData()">
+            <h3>자재 규격 (단일 마루)</h3>
+            <div class="input-row">
+                <div class="input-field"><label id="labelMatW">가로 (mm)</label><input type="number" step="0.1" id="matW" value="95" oninput="saveData(); debouncedCalculate()"></div>
+                <div class="input-field"><label id="labelMatH">세로 (mm)</label><input type="number" step="0.1" id="matH" value="800" oninput="saveData(); debouncedCalculate()"></div>
+                <div class="input-field"><label>박스당 장수</label><input type="number" step="1" id="matPcs" value="43" oninput="saveData(); debouncedCalculate()"></div>
             </div>
             <div style="font-size: 12px; color: var(--text-muted); text-align: right;" id="boxAreaPreview">1박스 = 3.27 m² (약 0.99평)</div>
         </div>
 
         <div class="card">
-            <h3>시공 면적 <button onclick="addArea()" style="padding:6px 12px; background:var(--text); color:white; border:none; border-radius:6px; cursor:pointer; font-size:12px; font-weight:600;">+ 공간 추가</button></h3>
+            <h3>시공 면적 <button onclick="addArea()" style="padding:6px 12px; background:var(--text); color:white; border:none; border-radius:6px; cursor:pointer; font-size:12px;">+ 공간 추가</button></h3>
             <div id="areas" class="area-grid"></div>
         </div>
 
         <div class="card">
             <h3>시공 패턴별 기본 로스율</h3>
             <div style="display: flex; gap: 8px; margin-bottom: 10px;">
-                <button class="btn-sub" onclick="document.getElementById('lossRate').value=5; saveData();">일반(5%)</button>
-                <button class="btn-sub" onclick="document.getElementById('lossRate').value=10; saveData();">헤링본(10%)</button>
-                <button class="btn-sub" onclick="document.getElementById('lossRate').value=15; saveData();">쉐브론(15%)</button>
+                <button class="btn-sub" onclick="document.getElementById('lossRate').value=5; saveData(); debouncedCalculate()">일반(5%)</button>
+                <button class="btn-sub" onclick="document.getElementById('lossRate').value=10; saveData(); debouncedCalculate()">헤링본(10%)</button>
+                <button class="btn-sub" onclick="document.getElementById('lossRate').value=15; saveData(); debouncedCalculate()">쉐브론(15%)</button>
             </div>
-            <input type="number" id="lossRate" placeholder="직접 입력 (%)" value="5" oninput="saveData()">
+            <input type="number" step="1" id="lossRate" value="5" oninput="saveData(); debouncedCalculate()">
         </div>
 
-        <div id="validationError" class="error-message"></div>
-        <button class="btn-main" onclick="calculate()">물량 산출 및 기록 저장</button>
+        <div id="validationError" class="error-msg"></div>
+        <button class="btn-main" onclick="calculateAndSave()">물량 산출 및 기록 저장</button>
 
-        <div id="resultSection" style="display:none; margin-top:24px;">
-            <div id="documentSection" class="doc-preview"></div>
+        <div id="resultSection" style="margin-top:24px;">
+            <div id="documentSection" class="doc-preview" style="text-align:center; color:var(--text-muted);">면적과 마루 규격을 입력하면 자동 계산됩니다.</div>
             <div style="display:flex; gap:10px; margin-top:12px;">
-                <button class="btn-sub" style="background:var(--success); color:white; border:none;" onclick="shareResult('documentSection')">PNG 이미지 공유하기</button>
+                <button class="btn-sub" style="background:var(--cobalt); color:white; border:none;" onclick="saveImage('documentSection')">PNG 저장</button>
+                <button class="btn-sub" onclick="shareResult('documentSection')">공유하기</button>
             </div>
         </div>
     </div>
 
     <div id="historyTab" class="tab-content">
         <div id="historyList"></div>
-        <button class="btn-sub" style="width:100%; color:var(--error); border-color:var(--error); background:transparent; margin-top:20px; box-shadow:none;" onclick="clearHistory()">모든 기록 삭제</button>
+        <button class="btn-sub" style="width:100%; color:var(--error); border-color:var(--error); background:transparent; margin-top:20px;" onclick="clearHistory()">모든 기록 삭제</button>
     </div>
 
     <div id="configTab" class="tab-content">
         <div class="card">
             <h3>🌍 글로벌 자재 퀵 프리셋</h3>
             <div class="preset-list">
-                <div class="preset-item" onclick="setPreset(95, 800, 43, 'metric')">
-                    <span>🇰🇷 표준 강마루</span><small>95 × 800mm (43장)</small>
-                </div>
-                <div class="preset-item" onclick="setPreset(143, 1200, 19, 'metric')">
-                    <span>🇰🇷 광폭 강마루</span><small>143 × 1200mm (19장)</small>
-                </div>
-                <div class="preset-item" onclick="setPreset(600, 600, 9, 'metric')">
-                    <span>🇰🇷 사각 타일형</span><small>600 × 600mm (9장)</small>
-                </div>
-                <div class="preset-item" onclick="setPreset(7, 48, 10, 'imperial')">
-                    <span>🇺🇸 LVP/SPC 플랭크</span><small>7" × 48" (10장)</small>
-                </div>
+                <div class="preset-item" onclick="setPreset(95,800,43,'metric')"><span>🇰🇷 표준 강마루</span><small>95×800mm (43장)</small></div>
+                <div class="preset-item" onclick="setPreset(143,1200,19,'metric')"><span>🇰🇷 광폭 강마루</span><small>143×1200mm (19장)</small></div>
+                <div class="preset-item" onclick="setPreset(600,600,9,'metric')"><span>🇰🇷 사각 타일형</span><small>600×600mm (9장)</small></div>
+                <div class="preset-item" onclick="setPreset(7,48,10,'imperial')"><span>🇺🇸 LVP/SPC 플랭크</span><small>7"×48" (10장)</small></div>
             </div>
-            <small style="color:var(--text-muted); margin-top:8px; display:block; font-size:11px;">※ 규격 선택 시 입력 단위(Metric/Imperial)가 자동 전환됩니다.</small>
+            <small style="color:var(--text-muted); font-size:11px;">※ 규격 선택 시 단위 자동 전환 (면적/자재)</small>
         </div>
         <div class="card">
-            <h3>🎨 플랫폼 디스플레이</h3>
-            <button class="btn-sub" style="width:100%; background:var(--text); color:var(--card);" onclick="toggleTheme()">🌓 다크/라이트 모드 전환</button>
+            <h3>🌓 디스플레이</h3>
+            <button class="btn-sub" onclick="toggleTheme()">다크/라이트 모드</button>
         </div>
     </div>
 </div>
 
 <script>
-    let areaCount = 0;
-    let currentUnit = 'metric';
+let currentUnit = 'metric';
+let calcTimeout = null;
+let currentTileW = 95, currentTileH = 800; // 자재 규격 (mm/in)
 
-    window.onload = () => {
-        const savedTheme = localStorage.getItem('onu_platform_theme');
-        if(savedTheme) document.body.setAttribute('data-theme', savedTheme);
-        loadData();
-        updateUIForUnit();
+window.onload = () => {
+    const savedTheme = localStorage.getItem('onu_theme');
+    if(savedTheme) document.body.setAttribute('data-theme', savedTheme);
+    loadData();
+    if(!localStorage.getItem('floor_guide')) {
+        showToast('📐 면적은 m(ft), 마루 규격은 mm(in)로 입력하세요.');
+        localStorage.setItem('floor_guide','true');
+    }
+};
 
-        document.getElementById('matW').addEventListener('input', updateBoxPreview);
-        document.getElementById('matH').addEventListener('input', updateBoxPreview);
-        document.getElementById('matPcs').addEventListener('input', updateBoxPreview);
+function showToast(msg) { const t=document.createElement('div'); t.className='toast-guide'; t.innerText=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),3500); }
+function debouncedCalculate() { if(calcTimeout) clearTimeout(calcTimeout); calcTimeout = setTimeout(()=>calculate(),500); }
+function toggleTheme() { const newT = document.body.getAttribute('data-theme')==='light'?'dark':'light'; document.body.setAttribute('data-theme',newT); localStorage.setItem('onu_theme',newT); }
+function switchTab(tabId) {
+    document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    document.querySelector(`button[onclick*="${tabId}"]`).classList.add('active');
+    if(tabId==='historyTab') renderHistory();
+}
+
+function setPreset(w,h,pcs,unit) {
+    currentUnit = unit;
+    document.getElementById('matW').value = w;
+    document.getElementById('matH').value = h;
+    document.getElementById('matPcs').value = pcs;
+    updateUnitLabels();
+    convertAllInputs('metric', unit); // 단위 변환
+    saveData();
+    calculate();
+    showToast(`${w}x${h} 규격 적용됨`);
+}
+
+function updateUnitLabels() {
+    document.getElementById('labelMatW').innerText = currentUnit==='metric' ? '가로 (mm)' : '가로 (in)';
+    document.getElementById('labelMatH').innerText = currentUnit==='metric' ? '세로 (mm)' : '세로 (in)';
+    const unitR = currentUnit==='metric' ? 'm' : 'ft';
+    document.querySelectorAll('.area-block').forEach(block => {
+        const labels = block.querySelectorAll('.input-field label');
+        if(labels.length>=2) { labels[0].innerHTML = `가로 (${unitR})`; labels[1].innerHTML = `세로 (${unitR})`; }
+    });
+    updateBoxPreview();
+}
+
+function convertAllInputs(from, to) {
+    const isToMetric = (to === 'metric');
+    // 자재 규격 변환 (mm <-> in)
+    let w = parseFloat(document.getElementById('matW').value);
+    let h = parseFloat(document.getElementById('matH').value);
+    if(!isNaN(w) && w>0) document.getElementById('matW').value = isToMetric ? (w * 25.4).toFixed(0) : (w / 25.4).toFixed(1);
+    if(!isNaN(h) && h>0) document.getElementById('matH').value = isToMetric ? (h * 25.4).toFixed(0) : (h / 25.4).toFixed(1);
+    // 면적 블록 가로/세로 변환 (m <-> ft)
+    document.querySelectorAll('.area-block').forEach(block => {
+        const inputs = block.querySelectorAll('input');
+        if(inputs.length>=4) {
+            let wA = parseFloat(inputs[1].value);
+            let hA = parseFloat(inputs[2].value);
+            if(!isNaN(wA) && wA>0) inputs[1].value = isToMetric ? (wA * 0.3048).toFixed(2) : (wA / 0.3048).toFixed(2);
+            if(!isNaN(hA) && hA>0) inputs[2].value = isToMetric ? (hA * 0.3048).toFixed(2) : (hA / 0.3048).toFixed(2);
+        }
+    });
+}
+
+function updateBoxPreview() {
+    let w = parseFloat(document.getElementById('matW').value) || 0;
+    let h = parseFloat(document.getElementById('matH').value) || 0;
+    let pcs = parseInt(document.getElementById('matPcs').value) || 0;
+    if(currentUnit==='imperial') {
+        let sqft = (w/12)*(h/12)*pcs;
+        document.getElementById('boxAreaPreview').innerHTML = `1박스 = ${sqft.toFixed(2)} sq.ft`;
+    } else {
+        let m2 = (w/1000)*(h/1000)*pcs;
+        let pyeong = m2 / 3.3058;
+        document.getElementById('boxAreaPreview').innerHTML = `1박스 = ${m2.toFixed(2)} m² (약 ${pyeong.toFixed(2)}평)`;
+    }
+}
+
+function createAreaBlock(title="", w="", h="") {
+    const unitR = currentUnit==='metric' ? 'm' : 'ft';
+    const id = `block_${Date.now()}_${Math.random()}`;
+    return `
+    <div class="area-block" id="${id}">
+        <button class="remove-btn" onclick="removeArea('${id}')">×</button>
+        <input type="text" placeholder="공간명 (예: 거실)" value="${title}" oninput="saveData(); debouncedCalculate()" style="font-weight:700; border:none; border-bottom:1px solid var(--border); background:transparent; margin-bottom:12px; padding:6px 4px; width:100%;">
+        <div class="input-row">
+            <div class="input-field"><label>가로 (${unitR})</label><input type="number" step="0.1" value="${w}" oninput="saveData(); debouncedCalculate()"></div>
+            <div class="input-field"><label>세로 (${unitR})</label><input type="number" step="0.1" value="${h}" oninput="saveData(); debouncedCalculate()"></div>
+        </div>
+    </div>`;
+}
+
+function addArea(title="", w="", h="") {
+    document.getElementById('areas').insertAdjacentHTML('beforeend', createAreaBlock(title,w,h));
+    updateUnitLabels();
+    saveData();
+}
+
+function removeArea(id) { document.getElementById(id).remove(); saveData(); debouncedCalculate(); }
+
+function saveData() {
+    const data = {
+        projectName: document.getElementById('projectName').value,
+        matW: document.getElementById('matW').value,
+        matH: document.getElementById('matH').value,
+        matPcs: document.getElementById('matPcs').value,
+        lossRate: document.getElementById('lossRate').value,
+        unitType: currentUnit,
+        areas: []
     };
+    document.querySelectorAll('.area-block').forEach(b => {
+        const ins = b.querySelectorAll('input');
+        data.areas.push({ title: ins[0].value, w: ins[1].value, h: ins[2].value });
+    });
+    localStorage.setItem('floor_v2_temp', JSON.stringify(data));
+}
 
-    function toggleTheme() {
-        const body = document.body;
-        const newTheme = body.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
-        body.setAttribute('data-theme', newTheme);
-        localStorage.setItem('onu_platform_theme', newTheme);
-    }
-
-    function switchTab(tabId) {
-        document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
-        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
-        document.getElementById(tabId).classList.add('active');
-        document.querySelector(`button[onclick*="${tabId}"]`).classList.add('active');
-        if(tabId === 'historyTab') renderHistory();
-    }
-
-    function updateUIForUnit() {
-        const matWInput = document.getElementById('matW');
-        const matHInput = document.getElementById('matH');
-
-        if (currentUnit === 'imperial') {
-            matWInput.placeholder = '가로(inch)';
-            matHInput.placeholder = '세로(inch)';
-        } else {
-            matWInput.placeholder = '가로(mm)';
-            matHInput.placeholder = '세로(mm)';
-        }
-
-        document.querySelectorAll('.area-block').forEach(block => {
-            const inputs = block.querySelectorAll('.area-inputs input');
-            if (inputs.length >= 2) {
-                inputs[0].placeholder = currentUnit === 'imperial' ? '가로(ft)' : '가로(m)';
-                inputs[1].placeholder = currentUnit === 'imperial' ? '세로(ft)' : '세로(m)';
-            }
-        });
-        updateBoxPreview();
-    }
-
-    function updateBoxPreview() {
-        const w = parseFloat(document.getElementById('matW').value) || 0;
-        const h = parseFloat(document.getElementById('matH').value) || 0;
-        const pcs = parseInt(document.getElementById('matPcs').value) || 0;
-
-        if (currentUnit === 'imperial') {
-            const sqft = (w / 12) * (h / 12) * pcs;
-            document.getElementById('boxAreaPreview').innerText = `1박스 = ${sqft.toFixed(2)} sq.ft`;
-        } else {
-            const m2 = (w / 1000) * (h / 1000) * pcs;
-            const pyeong = m2 / 3.3058;
-            document.getElementById('boxAreaPreview').innerText = `1박스 = ${m2.toFixed(2)} m² (약 ${pyeong.toFixed(2)}평)`;
-        }
-    }
-
-    function setPreset(w, h, pcs, unit) {
-        currentUnit = unit;
-        document.getElementById('matW').value = w;
-        document.getElementById('matH').value = h;
-        document.getElementById('matPcs').value = pcs;
-
-        updateUIForUnit();
+function loadData() {
+    const saved = localStorage.getItem('floor_v2_temp');
+    document.getElementById('areas').innerHTML = '';
+    if(!saved) {
+        addArea('거실','5.0','4.0');
+        addArea('안방','4.2','3.5');
         saveData();
-        alert(`[${unit.toUpperCase()}] 규격 적용 완료: ${w}x${h} (${pcs}장)`);
-        switchTab('calcTab');
+        calculate();
+        return;
     }
+    try {
+        const data = JSON.parse(saved);
+        currentUnit = data.unitType || 'metric';
+        updateUnitLabels();
+        document.getElementById('projectName').value = data.projectName || '';
+        document.getElementById('matW').value = data.matW || 95;
+        document.getElementById('matH').value = data.matH || 800;
+        document.getElementById('matPcs').value = data.matPcs || 43;
+        document.getElementById('lossRate').value = data.lossRate || 5;
+        if(data.areas && data.areas.length>0) data.areas.forEach(a => addArea(a.title, a.w, a.h));
+        else { addArea('거실','5.0','4.0'); addArea('안방','4.2','3.5'); }
+        calculate();
+    } catch(e) { addArea('거실','5.0','4.0'); addArea('안방','4.2','3.5'); calculate(); }
+}
 
-    function createAreaBlock(title = "", w = "", h = "") {
-        areaCount++;
-        const id = `block_${Date.now()}_${areaCount}`;
-        const placeholderW = currentUnit === 'imperial' ? '가로(ft)' : '가로(m)';
-        const placeholderH = currentUnit === 'imperial' ? '세로(ft)' : '세로(m)';
-        return `
-        <div class="area-block" id="${id}">
-            <button class="remove-btn" onclick="removeArea('${id}')">×</button>
-            <input type="text" placeholder="공간명 (예: 거실, 안방)" value="${title}" oninput="saveData()" style="font-size:14px; font-weight:700; border:none; border-bottom:1px solid var(--border); background:transparent; margin-bottom:14px; padding:6px 4px; border-radius:0;">
-            <div class="area-inputs">
-                <input type="number" step="0.1" min="0.1" placeholder="${placeholderW}" value="${w}" oninput="saveData()">
-                <input type="number" step="0.1" min="0.1" placeholder="${placeholderH}" value="${h}" oninput="saveData()">
-            </div>
-        </div>`;
-    }
+function calculate() {
+    const errDiv = document.getElementById('validationError');
+    let totalArea = 0;
+    let summary = [];
+    let hasValid = false;
+    const matW = parseFloat(document.getElementById('matW').value);
+    const matH = parseFloat(document.getElementById('matH').value);
+    const matPcs = parseInt(document.getElementById('matPcs').value);
+    const lossRate = parseFloat(document.getElementById('lossRate').value) || 0;
+    if(!matW || !matH || !matPcs) { errDiv.innerText='자재 규격과 박스당 장수를 입력하세요'; errDiv.style.display='block'; return; }
+    let boxArea = 0;
+    if(currentUnit==='imperial') boxArea = ((matW/12)*(matH/12))*matPcs;
+    else boxArea = ((matW/1000)*(matH/1000))*matPcs;
+    document.querySelectorAll('.area-block').forEach(b => {
+        const ins = b.querySelectorAll('input');
+        const title = ins[0].value || '공간';
+        let w = parseFloat(ins[1].value);
+        let h = parseFloat(ins[2].value);
+        if(w>0 && h>0) {
+            hasValid = true;
+            let area = w*h;
+            totalArea += area;
+            summary.push({title, w, h, area});
+        }
+    });
+    if(!hasValid) { errDiv.innerText='최소 하나 이상의 시공 면적을 입력하세요'; errDiv.style.display='block'; return; }
+    errDiv.style.display='none';
+    const areaWithLoss = totalArea * (1 + lossRate/100);
+    const finalBoxes = Math.ceil(areaWithLoss / boxArea);
+    const projName = document.getElementById('projectName').value || '미지정';
+    const now = new Date().toLocaleString('ko-KR');
+    const unitLabel = currentUnit==='imperial' ? 'sq.ft' : 'm²';
+    const docHtml = `
+        <div style="text-align:center; border-bottom:2px solid var(--border); padding-bottom:12px;"><strong>마루 물량 산출서</strong></div>
+        <div><strong>현장명: ${projName}</strong></div>
+        <div class="summary-stats"><div><div>총 시공 면적</div><div class="stat-value">${totalArea.toFixed(2)} ${unitLabel}</div></div><div><div>필요 물량</div><div class="stat-value">${finalBoxes} 박스</div></div></div>
+        <div>${summary.map(s=>`<div>• ${s.title} (${s.w}×${s.h}) = ${s.area.toFixed(2)}${unitLabel}</div>`).join('')}</div>
+        <div style="margin-top:16px; background:var(--input-bg); padding:12px; border-radius:8px;">로스율 ${lossRate}% 적용 면적: ${areaWithLoss.toFixed(2)}${unitLabel}<br>1박스 면적: ${boxArea.toFixed(2)}${unitLabel}</div>
+        <div style="font-size:11px; text-align:right; margin-top:12px;">${now} | ${currentUnit.toUpperCase()}</div>
+    `;
+    document.getElementById('documentSection').innerHTML = docHtml;
+}
 
-    function addArea(title = "", w = "", h = "") {
-        document.getElementById('areas').insertAdjacentHTML('beforeend', createAreaBlock(title, w, h));
-        saveData();
-    }
+function calculateAndSave() {
+    calculate();
+    const finalBoxes = document.querySelector('#documentSection .stat-value:last-child')?.innerText;
+    if(!finalBoxes) return;
+    const projName = document.getElementById('projectName').value || '미지정';
+    const docHtml = document.getElementById('documentSection').innerHTML;
+    const history = JSON.parse(localStorage.getItem('floor_v2_history') || '[]');
+    history.unshift({ projectName: projName, date: new Date().toLocaleString(), finalBoxes, docHtml, rawData: JSON.parse(localStorage.getItem('floor_v2_temp')||'{}') });
+    if(history.length>20) history.pop();
+    localStorage.setItem('floor_v2_history', JSON.stringify(history));
+    alert('기록 저장됨');
+    renderHistory();
+}
 
-    function removeArea(id) {
-        document.getElementById(id).remove();
-        saveData();
-    }
+function renderHistory() {
+    const history = JSON.parse(localStorage.getItem('floor_v2_history') || '[]');
+    const container = document.getElementById('historyList');
+    if(!history.length) { container.innerHTML='<div style="text-align:center; padding:50px;">기록 없음</div>'; return; }
+    container.innerHTML = history.map((h,i)=>`
+        <div class="history-item"><div class="history-header"><div><strong>${h.projectName}</strong><br><small>${h.date}</small></div><div><span style="color:var(--primary); font-weight:800;">${h.finalBoxes}</span></div></div>
+        <button class="btn-sub" onclick="loadHistory(${i})">불러오기</button>
+        <button class="btn-sub" style="color:var(--error);" onclick="deleteHistory(${i})">삭제</button>
+        </div>`).join('');
+}
+function loadHistory(i) { let h=JSON.parse(localStorage.getItem('floor_v2_history'))[i]; if(h.rawData){ localStorage.setItem('floor_v2_temp',JSON.stringify(h.rawData)); loadData(); switchTab('calcTab'); alert('불러옴'); } }
+function deleteHistory(i) { let h=JSON.parse(localStorage.getItem('floor_v2_history')); h.splice(i,1); localStorage.setItem('floor_v2_history',JSON.stringify(h)); renderHistory(); }
+function clearHistory() { if(confirm('전체 삭제?')) { localStorage.removeItem('floor_v2_history'); renderHistory(); } }
 
-    function validateInputs() {
-        const w = parseFloat(document.getElementById('matW').value);
-        const h = parseFloat(document.getElementById('matH').value);
-        const pcs = parseInt(document.getElementById('matPcs').value);
-
-        let isValid = true;
-        let errors = [];
-
-        if (!w || !h || !pcs) errors.push("자재 규격과 박스당 장수를 정확히 입력하세요.");
-
-        let hasArea = false;
-        document.querySelectorAll('.area-block').forEach(b => {
-            const ins = b.querySelectorAll('input');
-            if(parseFloat(ins[1].value) > 0 && parseFloat(ins[2].value) > 0) hasArea = true;
-        });
-
-        if(!hasArea) errors.push("시공 공간의 가로/세로를 하나 이상 입력하세요.");
-
-        const errDiv = document.getElementById('validationError');
-        if (errors.length > 0) {
-            errDiv.innerHTML = errors.join('<br>');
-            errDiv.style.display = 'block';
-            isValid = false;
+function saveImage(id) {
+    html2canvas(document.getElementById(id),{scale:2, backgroundColor: document.body.getAttribute('data-theme') === 'dark' ? '#1e293b' : '#ffffff'}).then(c=>{
+        const dataUrl = c.toDataURL('image/png');
+        if (window.AndroidBridge) {
+            window.AndroidBridge.saveImageToGallery(dataUrl);
         } else {
-            errDiv.style.display = 'none';
+            let a=document.createElement('a'); a.download='마루산출서.png'; a.href=dataUrl; a.click();
         }
-        return isValid;
-    }
-
-    function saveData() {
-        const data = {
-            projectName: document.getElementById('projectName').value,
-            matW: document.getElementById('matW').value,
-            matH: document.getElementById('matH').value,
-            matPcs: document.getElementById('matPcs').value,
-            lossRate: document.getElementById('lossRate').value,
-            unitType: currentUnit,
-            areas: []
-        };
-        document.querySelectorAll('.area-block').forEach(b => {
-            const ins = b.querySelectorAll('input');
-            data.areas.push({ title: ins[0].value, w: ins[1].value, h: ins[2].value });
-        });
-        localStorage.setItem('floor_temp', JSON.stringify(data));
-    }
-
-    function loadData() {
-        const saved = localStorage.getItem('floor_temp');
-        document.getElementById('areas').innerHTML = '';
-
-        if (saved) {
-            const data = JSON.parse(saved);
-            currentUnit = data.unitType || 'metric';
-
-            document.getElementById('projectName').value = data.projectName || '';
-            document.getElementById('matW').value = data.matW || 95;
-            document.getElementById('matH').value = data.matH || 800;
-            document.getElementById('matPcs').value = data.matPcs || 43;
-            document.getElementById('lossRate').value = data.lossRate || 5;
-
-            if (data.areas && data.areas.length > 0) {
-                data.areas.forEach(a => addArea(a.title, a.w, a.h));
-            } else {
-                addArea('거실', '4.5', '3.8');
-            }
+    });
+}
+function shareResult(id) {
+    html2canvas(document.getElementById(id),{scale:2, backgroundColor: document.body.getAttribute('data-theme') === 'dark' ? '#1e293b' : '#ffffff'}).then(c=>{
+        const dataUrl = c.toDataURL('image/png');
+        if (window.AndroidBridge) {
+            window.AndroidBridge.shareImage(dataUrl);
         } else {
-            addArea('거실', '4.5', '3.8');
+            c.toBlob(b=>{if(navigator.share) navigator.share({files:[new File([b],'result.png',{type:'image/png'})], title:'마루 물량'}); else alert('공유 불가');});
         }
-    }
-
-    function calculate() {
-        if (!validateInputs()) return;
-
-        const projName = document.getElementById('projectName').value || "미지정 현장";
-        const matW = parseFloat(document.getElementById('matW').value);
-        const matH = parseFloat(document.getElementById('matH').value);
-        const matPcs = parseInt(document.getElementById('matPcs').value);
-        const lossRate = parseFloat(document.getElementById('lossRate').value) || 0;
-
-        let totalArea = 0;
-        let summary = [];
-        let boxArea = 0;
-
-        if (currentUnit === 'imperial') {
-            const pieceAreaSqft = (matW / 12) * (matH / 12);
-            boxArea = pieceAreaSqft * matPcs;
-
-            document.querySelectorAll('.area-block').forEach(block => {
-                const inputs = block.querySelectorAll('input');
-                const title = inputs[0].value || "공간";
-                const w = parseFloat(inputs[1].value) || 0;
-                const h = parseFloat(inputs[2].value) || 0;
-                if (w > 0 && h > 0) {
-                    const area = w * h;
-                    totalArea += area;
-                    summary.push({ title, w, h, area, displayArea: `${area.toFixed(2)} sq.ft` });
-                }
-            });
-        } else {
-            const pieceAreaM2 = (matW / 1000) * (matH / 1000);
-            boxArea = pieceAreaM2 * matPcs;
-
-            document.querySelectorAll('.area-block').forEach(block => {
-                const inputs = block.querySelectorAll('input');
-                const title = inputs[0].value || "공간";
-                const w = parseFloat(inputs[1].value) || 0;
-                const h = parseFloat(inputs[2].value) || 0;
-                if (w > 0 && h > 0) {
-                    const area = w * h;
-                    totalArea += area;
-                    const pyeong = area / 3.3058;
-                    summary.push({ title, w, h, area, pyeong, displayArea: `${area.toFixed(2)}m² <span style="color:var(--text-muted);">(${pyeong.toFixed(1)}평)</span>` });
-                }
-            });
-        }
-
-        const areaWithLoss = totalArea * (1 + (lossRate / 100));
-        const finalBoxes = Math.ceil(areaWithLoss / boxArea);
-        const now = new Date().toLocaleString('ko-KR');
-
-        const unitLabelArea = currentUnit === 'imperial' ? 'sq.ft' : 'm²';
-        const matSizeLabel = currentUnit === 'imperial' ? `${matW}" x ${matH}"` : `${matW} x ${matH}mm`;
-
-        let statsHtml = '';
-        if (currentUnit === 'imperial') {
-            statsHtml = `
-                <div class="stat-item">
-                    <div>순수 시공 면적 (sq.ft)</div>
-                    <div class="stat-value">${totalArea.toFixed(2)}</div>
-                </div>`;
-        } else {
-            statsHtml = `
-                <div class="stat-item">
-                    <div>순수 시공 면적 (m²)</div>
-                    <div class="stat-value">${totalArea.toFixed(2)}</div>
-                </div>
-                <div class="stat-item" style="border-left:1px solid rgba(255,255,255,0.3); padding-left:15px;">
-                    <div>시공 면적 (평)</div>
-                    <div class="stat-value">${(totalArea/3.3058).toFixed(2)}</div>
-                </div>`;
-        }
-
-        const docHtml = `
-            <div style="text-align:center; border-bottom:2px solid var(--border); padding-bottom:12px; margin-bottom:16px;">
-                <strong style="font-size:15px; color:var(--text);">마루 물량 산출서 (${currentUnit.toUpperCase()})</strong>
-            </div>
-            <div style="margin-bottom:12px; font-size:14px;"><strong>현장명: ${projName}</strong></div>
-
-            <div class="summary-stats">
-                ${statsHtml}
-            </div>
-
-            <div style="border-top:1px solid var(--border); padding-top:16px;">
-                <div style="font-size:12px; color:var(--text-muted); margin-bottom:8px;">자재 규격: ${matSizeLabel} (1박스 ${boxArea.toFixed(2)} ${unitLabelArea})</div>
-                ${summary.map(s => `
-                    <div style="margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; font-size:13px;">
-                        <span>• <strong>${s.title}</strong> (${s.w} x ${s.h})</span>
-                        <span>${s.displayArea}</span>
-                    </div>
-                `).join('')}
-            </div>
-
-            <div style="margin-top:20px; background:var(--input-bg); padding:16px; border-radius:10px; border:1px solid var(--border);">
-                <div style="display:flex; justify-content:space-between; margin-bottom:8px; color:var(--text-muted); font-size:13px;">
-                    <span>로스율 적용 면적 (${lossRate}%):</span>
-                    <strong>${areaWithLoss.toFixed(2)} ${unitLabelArea}</strong>
-                </div>
-                <div style="display:flex; justify-content:space-between; font-size:16px; margin-top:10px; padding-top:10px; border-top:1px dashed var(--border); align-items:center;">
-                    <span style="font-weight:700;">최종 발주 수량:</span>
-                    <strong style="color:var(--primary); font-size:22px;">
-                        ${finalBoxes} 박스
-                    </strong>
-                </div>
-            </div>
-            <div style="margin-top:16px; font-size:11px; color:var(--text-muted); text-align:right;">
-                산출일시: ${now}
-            </div>
-        `;
-
-        document.getElementById('documentSection').innerHTML = docHtml;
-        document.getElementById('resultSection').style.display = 'block';
-        document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth' });
-
-        saveToHistory(projName, now, finalBoxes, docHtml, totalArea, unitLabelArea);
-    }
-
-    function saveToHistory(projectName, date, finalBoxes, docHtml, totalArea, unit) {
-        const history = JSON.parse(localStorage.getItem('floor_history') || '[]');
-        const rawData = JSON.parse(localStorage.getItem('floor_temp'));
-
-        history.unshift({ projectName, date, finalBoxes, docHtml, rawData, totalArea: totalArea.toFixed(2), unit });
-        if (history.length > 20) history.pop();
-        localStorage.setItem('floor_history', JSON.stringify(history));
-    }
-
-    function renderHistory() {
-        const history = JSON.parse(localStorage.getItem('floor_history') || '[]');
-        const container = document.getElementById('historyList');
-
-        if(history.length === 0) {
-            container.innerHTML = '<div style="text-align:center; padding:50px 0; color:var(--text-muted);">저장된 기록이 없습니다.</div>';
-            return;
-        }
-
-        container.innerHTML = history.map((h, i) => `
-            <div class="history-item" style="border: 1px solid var(--border); border-radius: 12px; margin-bottom: 14px; background: var(--card); overflow: hidden; box-shadow: var(--shadow-sm);">
-                <div style="padding: 18px; display: flex; justify-content: space-between; align-items: center;">
-                    <div>
-                        <strong style="font-size:15px; color:var(--text);">${h.projectName}</strong>
-                        <br><small style="color:var(--text-muted);">${h.date} | ${h.totalArea} ${h.unit || ''}</small>
-                    </div>
-                    <div style="text-align:right;">
-                        <span style="color:var(--primary); font-weight:800; font-size:18px;">${h.finalBoxes} 박스</span>
-                    </div>
-                </div>
-                <div style="padding: 0 16px 16px 16px;">
-                    <div class="doc-preview" style="padding:16px; margin-bottom:12px;">${h.docHtml}</div>
-                </div>
-            </div>
-        `).join('');
-    }
-
-    function clearHistory() {
-        if(confirm('모든 기록을 삭제하시겠습니까?')) {
-            localStorage.removeItem('floor_history');
-            renderHistory();
-        }
-    }
-
-    function shareResult(id) {
-        const el = document.getElementById(id);
-        if(!el) return;
-        html2canvas(el, {scale:2, backgroundColor:document.body.getAttribute('data-theme') === 'dark' ? '#1e293b' : '#ffffff'}).then(c => {
-            const base64Image = c.toDataURL('image/png');
-            if (window.AndroidBridge) {
-                window.AndroidBridge.shareImage(base64Image);
-            } else {
-                c.toBlob(blob => {
-                    const f = new File([blob], 'floor_result.png', {type:'image/png'});
-                    if(navigator.share && navigator.canShare({files:[f]})) {
-                        navigator.share({files:[f], title:'마루 물량 산출서'});
-                    } else {
-                        const link = document.createElement('a');
-                        link.download = `마루산출서_${Date.now()}.png`;
-                        link.href = base64Image;
-                        link.click();
-                    }
-                });
-            }
-        });
-    }
+    });
+}
 </script>
 </body>
 </html>
